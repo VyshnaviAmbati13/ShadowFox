@@ -1,0 +1,1070 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopMart</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState, useMemo, useEffect } = React;
+function Auth({ setUser }) {
+  const [mode, setMode] = useState("login");
+  const [form, setForm] = useState({ username: "", password: "" });
+
+  function handleSubmit() {
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    if (mode === "signup") {
+      if (users.find(u => u.username === form.username)) {
+        alert("User already exists");
+        return;
+      }
+      users.push(form);
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Signup successful! Please login.");
+      setMode("login");
+      return;
+    }
+
+    const user = users.find(u => u.username === form.username && u.password === form.password);
+
+    if (!user) {
+      alert("Invalid credentials");
+      return;
+    }
+
+    localStorage.setItem("shop_user", JSON.stringify(user));
+    setUser(user);
+  }
+
+  return (
+    <div className="h-screen flex items-center justify-center bg-gradient-to-r from-blue-600 to-purple-700">
+      <div className="bg-white p-8 rounded-3xl w-96 shadow-2xl">
+        <h1 className="text-3xl font-bold mb-6 text-center">
+          {mode === "login" ? "Login" : "Sign Up"}
+        </h1>
+
+        <input className="w-full border p-3 mb-3 rounded-xl"
+          placeholder="Username"
+          onChange={e => setForm({...form, username: e.target.value})}
+        />
+
+        <input className="w-full border p-3 mb-5 rounded-xl"
+          type="password"
+          placeholder="Password"
+          onChange={e => setForm({...form, password: e.target.value})}
+        />
+
+        <button onClick={handleSubmit}
+          className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">
+          {mode === "login" ? "Login" : "Create Account"}
+        </button>
+
+        <p className="text-center mt-4 text-sm cursor-pointer text-blue-600"
+          onClick={() => setMode(mode === "login" ? "signup" : "login")}>
+          Switch to {mode === "login" ? "Signup" : "Login"}
+        </p>
+      </div>
+    </div>
+  );
+}
+function Root() {
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("shop_user"))
+  );
+
+  function logout() {
+    localStorage.removeItem("shop_user");
+    setUser(null);
+  }
+
+  if (!user) {
+    return <Auth setUser={setUser} />;
+  }
+
+  return <App user={user} logout={logout} />;
+}
+function App({ user, logout })  {
+
+  const products = [
+    {
+      id: 1,
+      name: "iPhone 15 Pro",
+      category: "Mobiles",
+      price: 129999,
+      rating: 4.8,
+      stock: 10,
+      image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?q=80&w=1000",
+      description: "Latest Apple flagship smartphone with advanced camera and A17 Pro chip."
+    },
+    {
+      id: 2,
+      name: "Samsung Galaxy S24",
+      category: "Mobiles",
+      price: 99999,
+      rating: 4.7,
+      stock: 12,
+      image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?q=80&w=1000",
+      description: "Premium Samsung flagship mobile with Galaxy AI features."
+    },
+    {
+      id: 3,
+      name: "OnePlus 12",
+      category: "Mobiles",
+      price: 69999,
+      rating: 4.6,
+      stock: 15,
+      image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=1000",
+      description: "Fast and smooth performance with Snapdragon processor."
+    },
+    {
+      id: 4,
+      name: "MacBook Pro",
+      category: "Electronics",
+      price: 189999,
+      rating: 4.9,
+      stock: 5,
+      image: "https://images.unsplash.com/photo-1517336714739-489689fd1ca8?q=80&w=1000",
+      description: "Professional Apple laptop with M3 chip performance."
+    },
+    {
+      id: 5,
+      name: "Sony Headphones",
+      category: "Electronics",
+      price: 8999,
+      rating: 4.5,
+      stock: 20,
+      image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1000",
+      description: "Wireless noise cancellation premium headphones."
+    },
+    {
+      id: 6,
+      name: "Gaming Keyboard",
+      category: "Electronics",
+      price: 4999,
+      rating: 4.4,
+      stock: 18,
+      image: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=1000",
+      description: "RGB mechanical keyboard for gaming setup."
+    },
+    {
+      id: 7,
+      name: "Women's Dress",
+      category: "Fashion",
+      price: 2499,
+      rating: 4.5,
+      stock: 20,
+      image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=1000",
+      description: "Elegant modern party wear dress for women."
+    },
+    {
+      id: 8,
+      name: "Men's Jacket",
+      category: "Fashion",
+      price: 3999,
+      rating: 4.4,
+      stock: 11,
+      image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1000",
+      description: "Stylish winter jacket with premium quality."
+    },
+    {
+      id: 9,
+      name: "Gold Necklace",
+      category: "Jewellery",
+      price: 45999,
+      rating: 4.6,
+      stock: 5,
+      image: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=1000",
+      description: "Elegant gold necklace with beautiful finish."
+    },
+    {
+      id: 10,
+      name: "Diamond Ring",
+      category: "Jewellery",
+      price: 69999,
+      rating: 4.8,
+      stock: 3,
+      image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1000",
+      description: "Premium diamond ring for special occasions."
+    },
+    {
+      id: 11,
+      name: "Refrigerator",
+      category: "Home Appliances",
+      price: 49999,
+      rating: 4.5,
+      stock: 9,
+      image: "https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?q=80&w=1000",
+      description: "Double door energy efficient refrigerator."
+    },
+    {
+      id: 12,
+      name: "Air Conditioner",
+      category: "Home Appliances",
+      price: 39999,
+      rating: 4.4,
+      stock: 6,
+      image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1000",
+      description: "Cooling AC with low power consumption."
+    }
+  ];
+
+  const categories = [
+    "All",
+    "Mobiles",
+    "Electronics",
+    "Fashion",
+    "Jewellery",
+    "Home Appliances"
+  ];
+
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [checkoutProduct, setCheckoutProduct] = useState(null);
+  const [search, setSearch] = useState("");
+  const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [showCart, setShowCart] = useState(false);
+  const [showWishlist, setShowWishlist] = useState(false);
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(200000);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [showProfile, setShowProfile] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = selectedProduct || checkoutProduct ? 'hidden' : 'auto';
+  }, [selectedProduct, checkoutProduct]);
+  
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) => {
+
+      const categoryMatch =
+        selectedCategory === "All" ||
+        product.category === selectedCategory;
+
+      const searchMatch =
+        product.name.toLowerCase().includes(search.toLowerCase());
+
+      const priceMatch =
+        product.price >= minPrice &&
+        product.price <= maxPrice;
+
+      return categoryMatch && searchMatch && priceMatch;
+    });
+  }, [selectedCategory, search, minPrice, maxPrice]);
+  const recommendedProducts = useMemo(() => {
+
+  if (recentlyViewed.length === 0) {
+    return products.slice(0, 4);
+  }
+
+  const last = recentlyViewed[0];
+
+  return products
+    .filter(p =>
+      p.category === last.category &&
+      p.id !== last.id
+    )
+    .slice(0, 4);
+
+}, [recentlyViewed]);
+
+  function addToCart(product) {
+
+    const exists = cart.find((item) => item.id === product.id);
+
+    if (!exists) {
+      setCart([...cart, product]);
+    }
+  }
+
+  function addToWishlist(product) {
+
+    const exists = wishlist.find((item) => item.id === product.id);
+
+    if (!exists) {
+      setWishlist([...wishlist, product]);
+    }
+  }
+
+  function removeCart(id) {
+    setCart(cart.filter((item) => item.id !== id));
+  }
+
+  function removeWishlist(id) {
+    setWishlist(wishlist.filter((item) => item.id !== id));
+  }
+
+  return (
+    <div>
+
+      {/* NAVBAR */}
+
+      <nav className="bg-blue-600 text-white sticky top-0 z-50 shadow-lg">
+
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
+
+          <div className="flex items-center justify-between">
+            <h1 className="text-3xl font-bold cursor-pointer">
+              ShopMart
+            </h1>
+          </div>
+
+          <div className="flex-1 max-w-2xl">
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full px-5 py-3 rounded-2xl text-black outline-none"
+            />
+          </div>
+
+          <div className="flex gap-4 flex-wrap">
+            <span className="font-bold text-white px-3 py-3">
+  👤 {user.username}
+</span>
+
+            <button
+              onClick={() => setShowCart(true)}
+              className="bg-white text-blue-600 px-5 py-3 rounded-2xl font-bold"
+            >
+              🛒 Cart ({cart.length})
+            </button>
+
+            <button
+              onClick={() => setShowWishlist(true)}
+              className="bg-pink-500 px-5 py-3 rounded-2xl font-bold"
+            >
+              ❤️ Wishlist ({wishlist.length})
+            </button>
+            <button
+  onClick={logout}
+  className="bg-red-500 px-5 py-3 rounded-2xl font-bold"
+>
+  Logout
+</button>
+
+          </div>
+
+        </div>
+      </nav>
+
+      {/* CATEGORY BAR */}
+
+      <div className="sticky top-[96px] z-40 bg-white shadow-md">
+
+        <div className="max-w-7xl mx-auto overflow-x-auto flex gap-4 px-4 py-4 scrollbar-hide">
+
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setSelectedCategory(category)}
+              className={`px-6 py-3 rounded-full whitespace-nowrap font-bold transition-all duration-300
+              ${selectedCategory === category
+                ? 'bg-blue-600 text-white scale-105'
+                : 'bg-gray-200 hover:bg-blue-100'}
+              `}
+            >
+              {category}
+            </button>
+          ))}
+
+        </div>
+      </div>
+
+      {/* FILTERS */}
+
+      <div className="max-w-7xl mx-auto px-4 mt-6">
+
+        <div className="bg-white p-6 rounded-3xl shadow-lg grid md:grid-cols-2 gap-5">
+
+          <div>
+            <label className="block font-bold mb-2">Minimum Price</label>
+            <input
+              type="number"
+              value={minPrice}
+              onChange={(e) => setMinPrice(Number(e.target.value))}
+              className="w-full border p-4 rounded-2xl"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold mb-2">Maximum Price</label>
+            <input
+              type="number"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              className="w-full border p-4 rounded-2xl"
+            />
+          </div>
+
+        </div>
+      </div>
+      {/* RECENTLY VIEWED */}
+      {recentlyViewed.length > 0 && (
+      <div className="max-w-7xl mx-auto px-4 mt-10">
+      <h2 className="text-3xl font-bold mb-6">Recently Viewed</h2>
+      
+      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+      {recentlyViewed.map((item) => (
+        <div key={item.id} className="bg-white rounded-3xl shadow-lg p-3">
+          <img src={item.image} className="h-40 w-full object-cover rounded-xl" />
+          <h3 className="font-bold mt-2">{item.name}</h3>
+          <p className="text-green-600 font-bold">₹{item.price}</p>
+        </div>
+      ))}
+      </div>
+      </div>
+      )}
+      {/* RECOMMENDATIONS */}
+      <div className="max-w-7xl mx-auto px-4 mt-14 mb-10">
+      <h2 className="text-3xl font-bold mb-6">Recommended For You</h2>
+      
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {recommendedProducts.map((product) => (
+      <div key={product.id} className="bg-white rounded-3xl shadow-lg p-4">
+        <img src={product.image} className="h-52 w-full object-cover rounded-xl" />
+      
+        <h3 className="font-bold mt-3">{product.name}</h3>
+        <p className="text-gray-500">{product.category}</p>
+      
+        <p className="text-green-600 font-bold text-xl mt-2">
+          ₹{product.price}
+        </p>
+      </div>
+      ))}
+      </div>
+      </div>
+
+      {/* PRODUCTS */}
+
+      <div className="max-w-7xl mx-auto px-4 py-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+        {filteredProducts.map((product) => (
+
+          <div
+            key={product.id}
+            onClick={() => {
+  setSelectedProduct(product);
+
+  setRecentlyViewed(prev => {
+    const updated = [product, ...prev.filter(p => p.id !== product.id)];
+    return updated.slice(0, 5);
+  });
+}}
+            className="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 cursor-pointer"
+          >
+
+            <div className="overflow-hidden">
+              <img
+                src={product.image}
+                className="h-64 w-full object-cover hover:scale-110 transition duration-500"
+              />
+            </div>
+
+            <div className="p-5">
+
+              <h2 className="text-2xl font-bold line-clamp-1">
+                {product.name}
+              </h2>
+
+              <p className="text-gray-500 mt-2">
+                {product.category}
+              </p>
+
+              <div className="flex items-center justify-between mt-4">
+
+                <p className="text-green-600 text-2xl font-bold">
+                  ₹{product.price}
+                </p>
+
+                <span className="bg-green-600 text-white px-3 py-1 rounded-xl text-sm font-bold">
+                  {product.rating} ★
+                </span>
+
+              </div>
+
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  addToCart(product);
+                }}
+                className="w-full mt-5 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-2xl font-bold"
+              >
+                Add To Cart
+              </button>
+
+            </div>
+
+          </div>
+
+        ))}
+
+      </div>
+
+      {/* PRODUCT DETAILS */}
+
+      {selectedProduct && (
+
+        <div className="fixed inset-0 bg-black/70 z-50 overflow-y-auto p-5">
+
+          <div className="max-w-6xl mx-auto bg-white rounded-3xl overflow-hidden mt-10">
+
+            <div className="grid lg:grid-cols-2">
+
+              <div className="bg-gray-100 p-8 flex items-center justify-center">
+                <img
+                  src={selectedProduct.image}
+                  className="w-full max-h-[500px] object-contain rounded-3xl"
+                />
+              </div>
+
+              <div className="p-8">
+
+                <button
+                  onClick={() => setSelectedProduct(null)}
+                  className="mb-5 bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-2xl font-bold"
+                >
+                  ← Back
+                </button>
+
+                <h2 className="text-5xl font-bold leading-tight">
+                  {selectedProduct.name}
+                </h2>
+
+                <p className="text-xl text-gray-500 mt-3">
+                  {selectedProduct.category}
+                </p>
+
+                <div className="flex items-center gap-4 mt-5">
+
+                  <span className="bg-green-600 text-white px-4 py-2 rounded-xl font-bold">
+                    {selectedProduct.rating} ★
+                  </span>
+
+                  <span className="text-lg text-gray-600">
+                    Stock: {selectedProduct.stock}
+                  </span>
+
+                </div>
+
+                <h3 className="text-green-600 text-6xl font-bold mt-8">
+                  ₹{selectedProduct.price}
+                </h3>
+
+                <p className="mt-8 text-gray-700 text-lg leading-8">
+                  {selectedProduct.description}
+                </p>
+
+                <div className="grid sm:grid-cols-3 gap-4 mt-10">
+
+                  <button
+                    onClick={() => addToCart(selectedProduct)}
+                    className="bg-yellow-400 hover:bg-yellow-500 py-4 rounded-2xl font-bold text-lg"
+                  >
+                    Add To Cart
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCheckoutProduct(selectedProduct);
+                      setSelectedProduct(null);
+                    }}
+                    className="bg-orange-500 hover:bg-orange-600 text-white py-4 rounded-2xl font-bold text-lg"
+                  >
+                    Buy Now
+                  </button>
+
+                  <button
+                    onClick={() => addToWishlist(selectedProduct)}
+                    className="bg-pink-500 hover:bg-pink-600 text-white py-4 rounded-2xl font-bold text-lg"
+                  >
+                    Wishlist
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* CART */}
+
+      {showCart && (
+        <SidePanel
+          title="Shopping Cart"
+          items={cart}
+          onClose={() => setShowCart(false)}
+          removeItem={removeCart}
+        />
+      )}
+
+      {/* WISHLIST */}
+
+      {showWishlist && (
+        <SidePanel
+          title="Wishlist"
+          items={wishlist}
+          onClose={() => setShowWishlist(false)}
+          removeItem={removeWishlist}
+        />
+      )}
+
+      {/* CHECKOUT */}
+
+      {checkoutProduct && (
+        <Checkout
+          product={checkoutProduct}
+          setCheckoutProduct={setCheckoutProduct}
+        />
+      )}
+
+    </div>
+  );
+}
+
+function SidePanel({ title, items, onClose, removeItem }) {
+
+  return (
+
+    <div className="fixed inset-0 bg-black/50 z-50">
+
+      <div className="absolute right-0 top-0 w-full sm:w-[420px] h-full bg-white shadow-2xl overflow-y-auto">
+
+        <div className="sticky top-0 bg-white border-b p-5 flex justify-between items-center">
+
+          <h2 className="text-3xl font-bold">{title}</h2>
+
+          <button
+            onClick={onClose}
+            className="bg-gray-200 px-5 py-2 rounded-xl font-bold"
+          >
+            Close
+          </button>
+
+        </div>
+
+        <div className="p-5 space-y-5">
+
+          {items.length === 0 && (
+            <p className="text-center text-gray-500 text-lg">
+              No Items Found
+            </p>
+          )}
+
+          {items.map((item) => (
+
+            <div
+              key={item.id}
+              className="flex gap-4 bg-gray-100 rounded-2xl p-4"
+            >
+
+              <img
+                src={item.image}
+                className="w-24 h-24 rounded-xl object-cover"
+              />
+
+              <div className="flex-1">
+
+                <h3 className="font-bold text-lg">
+                  {item.name}
+                </h3>
+
+                <p className="text-green-600 font-bold mt-2">
+                  ₹{item.price}
+                </p>
+
+                <button
+                  onClick={() => removeItem(item.id)}
+                  className="mt-3 bg-red-500 text-white px-4 py-2 rounded-xl"
+                >
+                  Remove
+                </button>
+
+              </div>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
+
+function Checkout({ product, setCheckoutProduct }) {
+
+  const [step, setStep] = useState(1);
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  const [address, setAddress] = useState({
+    name: "",
+    mobile: "",
+    pincode: "",
+    city: "",
+    state: "",
+    addressLine: ""
+  });
+
+  const [card, setCard] = useState({
+    number: "",
+    name: "",
+    expiry: "",
+    cvv: ""
+  });
+
+  const [upi, setUpi] = useState("");
+
+  function continueToPayment() {
+
+    const values = Object.values(address);
+
+    if (values.includes("")) {
+      alert("Please fill all address fields");
+      return;
+    }
+
+    setStep(2);
+  }
+
+  function placeOrder() {
+
+    if (!paymentMethod) {
+      alert("Please select payment method");
+      return;
+    }
+
+    if (paymentMethod === "UPI" && !upi) {
+      alert("Please enter UPI ID");
+      return;
+    }
+
+    if (
+      paymentMethod === "CARD" &&
+      (!card.number || !card.name || !card.expiry || !card.cvv)
+    ) {
+      alert("Please fill card details");
+      return;
+    }
+
+    setSuccess(true);
+  }
+
+  return (
+
+    <div className="fixed inset-0 bg-gray-100 z-50 overflow-y-auto">
+
+      <div className="sticky top-0 bg-blue-600 text-white p-5 shadow-lg z-50">
+
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+
+          <h1 className="text-3xl font-bold">
+            ShopMart Checkout
+          </h1>
+
+          <button
+            onClick={() => setCheckoutProduct(null)}
+            className="bg-white text-blue-600 px-6 py-3 rounded-2xl font-bold"
+          >
+            Back
+          </button>
+
+        </div>
+
+      </div>
+
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-3 gap-6 p-6">
+
+        <div className="lg:col-span-2 space-y-6">
+
+          <div className="bg-white rounded-3xl p-6 shadow-lg">
+
+            <h2 className="text-3xl font-bold mb-6">
+              Delivery Address
+            </h2>
+
+            <div className="grid md:grid-cols-2 gap-4">
+
+              <input type="text" placeholder="Full Name" className="border p-4 rounded-2xl"
+                value={address.name}
+                onChange={(e) => setAddress({...address, name: e.target.value})}
+              />
+
+              <input type="text" placeholder="Mobile Number" className="border p-4 rounded-2xl"
+                value={address.mobile}
+                onChange={(e) => setAddress({...address, mobile: e.target.value})}
+              />
+
+              <input type="text" placeholder="Pincode" className="border p-4 rounded-2xl"
+                value={address.pincode}
+                onChange={(e) => setAddress({...address, pincode: e.target.value})}
+              />
+
+              <input type="text" placeholder="City" className="border p-4 rounded-2xl"
+                value={address.city}
+                onChange={(e) => setAddress({...address, city: e.target.value})}
+              />
+
+              <input type="text" placeholder="State" className="border p-4 rounded-2xl md:col-span-2"
+                value={address.state}
+                onChange={(e) => setAddress({...address, state: e.target.value})}
+              />
+
+              <textarea rows="4" placeholder="Full Address"
+                className="border p-4 rounded-2xl md:col-span-2"
+                value={address.addressLine}
+                onChange={(e) => setAddress({...address, addressLine: e.target.value})}
+              ></textarea>
+
+            </div>
+
+            <button
+              onClick={continueToPayment}
+              className="mt-6 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-bold"
+            >
+              Save & Continue
+            </button>
+
+          </div>
+
+          {step >= 2 && (
+
+            <div className="bg-white rounded-3xl p-6 shadow-lg">
+
+              <h2 className="text-3xl font-bold mb-6">
+                Payment Options
+              </h2>
+
+              <div className="space-y-5">
+
+                <div className="border rounded-2xl p-5">
+
+                  <label className="flex gap-4 items-center font-bold text-lg">
+                    <input
+                      type="radio"
+                      checked={paymentMethod === 'UPI'}
+                      onChange={() => setPaymentMethod('UPI')}
+                    />
+                    UPI
+                  </label>
+
+                  {paymentMethod === 'UPI' && (
+                    <input
+                      type="text"
+                      placeholder="Enter UPI ID"
+                      className="w-full border p-4 rounded-2xl mt-4"
+                      value={upi}
+                      onChange={(e) => setUpi(e.target.value)}
+                    />
+                  )}
+
+                </div>
+
+                <div className="border rounded-2xl p-5">
+
+                  <label className="flex gap-4 items-center font-bold text-lg">
+                    <input
+                      type="radio"
+                      checked={paymentMethod === 'CARD'}
+                      onChange={() => setPaymentMethod('CARD')}
+                    />
+                    Credit / Debit Card
+                  </label>
+
+                  {paymentMethod === 'CARD' && (
+
+                    <div className="grid gap-4 mt-4">
+
+                      <input type="text" placeholder="Card Number"
+                        className="border p-4 rounded-2xl"
+                        value={card.number}
+                        onChange={(e) => setCard({...card, number: e.target.value})}
+                      />
+
+                      <input type="text" placeholder="Card Holder Name"
+                        className="border p-4 rounded-2xl"
+                        value={card.name}
+                        onChange={(e) => setCard({...card, name: e.target.value})}
+                      />
+
+                      <div className="grid grid-cols-2 gap-4">
+
+                        <input type="text" placeholder="MM/YY"
+                          className="border p-4 rounded-2xl"
+                          value={card.expiry}
+                          onChange={(e) => setCard({...card, expiry: e.target.value})}
+                        />
+
+                        <input type="password" placeholder="CVV"
+                          className="border p-4 rounded-2xl"
+                          value={card.cvv}
+                          onChange={(e) => setCard({...card, cvv: e.target.value})}
+                        />
+
+                      </div>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+                <div className="border rounded-2xl p-5">
+
+                  <label className="flex gap-4 items-center font-bold text-lg">
+                    <input
+                      type="radio"
+                      checked={paymentMethod === 'COD'}
+                      onChange={() => setPaymentMethod('COD')}
+                    />
+                    Cash On Delivery
+                  </label>
+
+                </div>
+
+                <button
+                  onClick={placeOrder}
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white py-5 rounded-2xl font-bold text-xl"
+                >
+                  Place Order
+                </button>
+
+              </div>
+
+            </div>
+
+          )}
+
+        </div>
+
+        <div>
+
+          <div className="bg-white rounded-3xl shadow-lg p-6 sticky top-24">
+
+            <h2 className="text-3xl font-bold border-b pb-4">
+              Order Summary
+            </h2>
+
+            <div className="flex gap-4 mt-6">
+
+              <img
+                src={product.image}
+                className="w-28 h-28 rounded-2xl object-cover"
+              />
+
+              <div>
+
+                <h3 className="font-bold text-xl">
+                  {product.name}
+                </h3>
+
+                <p className="text-gray-500 mt-2">
+                  {product.category}
+                </p>
+
+                <p className="text-green-600 text-3xl font-bold mt-4">
+                  ₹{product.price}
+                </p>
+
+              </div>
+
+            </div>
+
+            <div className="space-y-4 mt-8 text-lg">
+
+              <div className="flex justify-between">
+                <span>Price</span>
+                <span>₹{product.price}</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>Delivery</span>
+                <span className="text-green-600 font-bold">FREE</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>Discount</span>
+                <span className="text-green-600">-₹1000</span>
+              </div>
+
+              <hr />
+
+              <div className="flex justify-between text-2xl font-bold">
+                <span>Total</span>
+                <span>₹{product.price - 1000}</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {success && (
+
+        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-[100] p-5">
+
+          <div className="bg-white max-w-xl w-full rounded-3xl p-10 text-center">
+
+            <div className="text-8xl">✅</div>
+
+            <h1 className="text-5xl font-bold text-green-600 mt-6">
+              Order Placed Successfully
+            </h1>
+
+            <p className="text-gray-600 text-xl mt-5 leading-8">
+              Your order has been confirmed and will be delivered soon.
+            </p>
+
+            <button
+              onClick={() => {
+                setSuccess(false);
+                setCheckoutProduct(null);
+              }}
+              className="mt-8 bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-2xl text-xl font-bold"
+            >
+              Continue Shopping
+            </button>
+
+          </div>
+
+        </div>
+
+      )}
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
+
+</script>
+
+</body>
+</html>
